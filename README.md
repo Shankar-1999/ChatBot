@@ -1,11 +1,64 @@
-<div align="center">
+# ToolLoop Research API
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Bounded multi-tool research chat API using Google Gemini (`gemini-3.5-flash-lite` by default, configurable via `GEMINI_MODEL`) with **DuckDuckGo Search**, **Wikipedia**, **ArXiv**, and **PubMed** tools (max 3 tool calls per question).
 
-  <h1>Built with AI Studio</h2>
+## Deploy to Vercel
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+### Option A: Vercel CLI
+```bash
+npm i -g vercel
+vercel
+vercel env add GEMINI_API_KEY
+# Optional if you want to override gemini-3.5-flash-lite:
+# vercel env add GEMINI_MODEL
+vercel --prod
+```
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+### Option B: GitHub → Vercel Dashboard
+1. Push this repository to GitHub.
+2. Import the repository at [vercel.com/new](https://vercel.com/new).
+3. Add **Environment Variables**:
+   - `GEMINI_API_KEY`: your Google Gemini API key
+   - `GEMINI_MODEL` *(optional)*: defaults to `gemini-3.5-flash-lite`
+4. Click **Deploy**.
 
-</div>
+`vercel.json` is preconfigured to route all paths (`/`, `/docs`, `/openapi.json`, `/api/chat`, `/api/query`, `/api/history`, `/api/tools/run`, `/api/health`) to the serverless function at `api/index.ts` with a 60-second timeout.
+
+## Call from Python (`requests`)
+
+```python
+import requests
+
+BASE_URL = "https://your-project.vercel.app"
+chat_history = []
+
+while True:
+    user_message = input("Please enter your message: ").strip()
+    if user_message.lower() in ("exit", "stop", "break"):
+        break
+
+    res = requests.post(
+        f"{BASE_URL}/api/chat",
+        json={
+            "query": user_message,
+            "chat_history": chat_history,  # keeps multi-turn memory across serverless cold starts
+            # "model": "gemini-3.5-flash-lite",  # optional per-request model override
+        },
+        timeout=60,
+    )
+    res.raise_for_status()
+    data = res.json()
+    chat_history = data["chat_history"]
+    print("\n" + data["answer"] + "\n")
+```
+
+## Run Locally
+
+```bash
+cp .env.example .env
+# Edit .env and set GEMINI_API_KEY
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000/docs` for endpoint docs or `http://localhost:3000/api/health` for status.

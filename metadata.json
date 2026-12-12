@@ -1,0 +1,8 @@
+{
+  "name": "Remix ToolLoop Research API",
+  "description": "Multi-tool research agent API and interactive workbench powered by Google Gemini (gemini-3.5-flash-lite) with DuckDuckGo, Wikipedia, ArXiv, and PubMed.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
